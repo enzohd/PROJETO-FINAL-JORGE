@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">>
+
+<!--creates a fragment named 'head' that receives a parameter 'title' -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${title}">SalesManager EH.D</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/css.css}"/>
+</head>
+<body>
+<div class="main-container" th:fragment="layout(content)">
+    <!-- Header -->
+    <header class="app-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="bi bi-graph-up-arrow me-2"></i>SalesManager EH.D</h1>
+                <p class="subtitle mb-0">Sistema de Gestão de Vendas e Carteiras</p>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg app-navbar">
+        <div class="container-fluid px-0">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">
+                            <i class="bi bi-house-door"></i> Início
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/vendedor}">
+                            <i class="bi bi-people"></i> Vendedores
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/carteira}">
+                            <i class="bi bi-briefcase"></i> Carteira de Clientes
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto">
+                    <li sec:authorize="isAuthenticated()">
+                        <span sec:authentication="name"></span>
+                        <form th:action="@{/logout}" method="post">
+                            <button class="btn btn-warning">Sair</button>
+                        </form>
+                    </li>
+                    <li sec:authorize="!isAuthenticated()">
+                        <a class="btn btn-primary" th:href="@{/login}">Entrar</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main th:replace="${content}">
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer text-center">
+        <div class="container">
+            <p class="mb-2">
+                <i class="bi bi-code-slash me-2"></i>
+                <strong>SalesManager EH.D</strong> - Sistema de Gestão de Vendas
+            </p>
+            <small class="text-muted">
+                Desenvolvido usando Spring Boot
+                <br>
+                © 2024 Todos os direitos reservados
+            </small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+            crossorigin="anonymous"></script>
+    <div th:replace="~{_fragments/toast :: toast_script}"></div>
+</div>
+</body>
+</html>

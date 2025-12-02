@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!-- replacing the head with title  -->
+<head th:replace="~{_layouts/base :: head(~{::title})}">
+    <title th:fragment="title">Vendedores</title>
+</head>
+<body>
+<!-- replacing the main content -->
+<main th:replace="~{_layouts/base :: layout(~{::content})}">
+    <div th:fragment="content">
+        <div style="min-height: 600px" class="p-3">
+            <h1 class="text-primary">Vendedores</h1>
+            <hr>
+
+            <!-- Formulário de Pesquisa -->
+            <div class="row mb-3">
+                <div class="col-md-8">
+                    <form th:action="@{/vendedor}" method="get" class="d-flex gap-2">
+                        <input type="text"
+                               name="search"
+                               th:value="${search}"
+                               class="form-control"
+                               placeholder="Pesquisar por nome do vendedor...">
+                        <button type="submit" class="btn btn-secondary">
+                            <i class="bi bi-search"></i> Pesquisar
+                        </button>
+                        <a th:href="@{/vendedor}" class="btn btn-outline-secondary">
+                            Limpar
+                        </a>
+                    </form>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a th:href="@{/vendedor/create}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Criar Vendedor
+                    </a>
+                </div>
+            </div>
+
+            <!-- Mostrar total de resultados -->
+            <div class="alert alert-info" th:if="${!search.isBlank()}">
+                <strong th:text="${page.totalElements}"></strong> vendedor(es) encontrado(s) para:
+                <strong th:text="${search}"></strong>
+            </div>
+
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Carteiras</th>
+                    <th colspan="3" class="text-center">Operações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <!-- iterates the list (variable) received -->
+                <tr th:each="vendedor : ${page.content}">
+                    <td th:text="${vendedor.id}"></td>
+                    <td th:text="${vendedor.nome}"></td>
+                    <td>
+                        <span th:each="carteira : ${vendedor.carteiras}"
+                              class="badge bg-info me-1"
+                              th:text="${carteira.nome}">
+                        </span>
+                        <span th:if="${vendedor.carteiras.isEmpty()}" class="text-muted">
+                            Sem carteiras
+                        </span>
+                    </td>
+                    <td>
+                        <button th:onclick="'getVendedorById(' + ${vendedor.id} + ')'"
+                                type="button"
+                                class="btn btn-sm btn-primary"
+                                data-bs-toggle="modal"
+                                data-bs-target="#viewModal">
+                            Visualizar
+                        </button>
+                    </td>
+                    <td >
+                        <a th:href="@{/vendedor/{id}/edit(id=${vendedor.id})}" class="btn btn-sm btn-info" >
+                            Editar
+                        </a>
+                    </td>
+                    <td>
+                        <!-- Form to delete -->
+
+                        <form class="delete-form" th:action="@{/vendedor/{id}(id=${vendedor.id})}" method="post">
+                            <input type="hidden" name="_method" value="delete">
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                Excluir
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <!-- Mensagem quando não há resultados -->
+            <div th:if="${page.content.isEmpty()}" class="alert alert-warning text-center">
+                <i class="bi bi-exclamation-triangle"></i>
+                Nenhum vendedor encontrado.
+            </div>
+
+            <!-- Paginação -->
+            <nav th:if="${page.totalPages > 1}" aria-label="Paginação">
+                <ul class="pagination justify-content-center">
+                    <!-- Botão Anterior -->
+                    <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/vendedor(page=${page.number - 1}, size=${page.size}, search=${search})}">
+                            Anterior
+                        </a>
+                    </li>
+
+                    <!-- Números das páginas -->
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+                        th:classappend="${i} == ${page.number} ? 'active'">
+                        <a class="page-link"
+                           th:text="${i + 1}"
+                           th:href="@{/vendedor(page=${i}, size=${page.size}, search=${search})}">
+                        </a>
+                    </li>
+
+                    <!-- Botão Próxima -->
+                    <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/vendedor(page=${page.number + 1}, size=${page.size}, search=${search})}">
+                            Próxima
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Informações da paginação -->
+            <div class="text-center text-muted mt-2" th:if="${page.totalElements > 0}">
+                Mostrando <strong th:text="${page.number * page.size + 1}"></strong>
+                até <strong th:text="${(page.number + 1) * page.size > page.totalElements ? page.totalElements : (page.number + 1) * page.size}"></strong>
+                de <strong th:text="${page.totalElements}"></strong> vendedor(es)
+            </div>
+        </div>
+
+        <!--fragment to show toast message -->
+        <div th:replace="~{_fragments/toast :: toast(${message})}"></div>
+    </div>
+</main>
+</body>
+
+<!-- add the script to modal -->
+<script th:src="@{/js/modal.js}"></script>
+
+<!-- event listener to show the modal before submit -->
+<script>
+    document.querySelectorAll('.delete-form').forEach(form => {
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const confirm = await showConfirmModal("Confirme", "Deseja excluir esse vendedor?");
+            if(confirm){
+                form.submit();
+            }
+        })
+    })
+</script>
+
+<script>
+    // Create an asynchronous function
+    async function getVendedorById(id) {
+        // Perform the request
+        const response = await fetch(`/vendedor/${id}/show`)
+        // Verifies the response status
+        if(!response.ok){
+            alert(`Erro: HTTP ${response.status}`);
+        } else {
+            // Get the vendedor, converts to json and set the HTML values
+            const vendedor = await response.json();
+            document.getElementById("vendedorNome").innerHTML = `<strong>Nome:</strong> ${vendedor.nome}`;
+
+            // Build the list of carteiras
+            const carteirasContainer = document.getElementById("vendedorCarteiras");
+            if(vendedor.carteiras && vendedor.carteiras.length > 0) {
+                let carteirasHTML = '<strong>Carteiras:</strong><br>';
+                vendedor.carteiras.forEach(carteira => {
+                    carteirasHTML += `<span class="badge bg-info me-1">${carteira.nome}</span>`;
+                });
+                carteirasContainer.innerHTML = carteirasHTML;
+            } else {
+                carteirasContainer.innerHTML = '<strong>Carteiras:</strong> Nenhuma carteira cadastrada';
+            }
+        }
+    }
+</script>
+
+<!--modal-->
+<div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewModalLabel">Detalhes do Vendedor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <p id="vendedorNome"></p>
+                    </div>
+                    <div class="col-12">
+                        <p id="vendedorCarteiras"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

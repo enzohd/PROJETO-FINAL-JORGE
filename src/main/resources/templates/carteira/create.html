@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<!--replacing the head with title  -->
+<head th:replace="~{_layouts/base :: head(~{::title})}">
+    <title th:fragment="title">Nova Carteira</title>
+</head>
+<body>
+<!--replacing the main content -->
+<main th:replace="~{_layouts/base :: layout(~{::content})}">
+    <div th:fragment="content">
+        <div style="min-height: 600px" class="p-3">
+            <h1 class="text-primary">Nova Carteira</h1>
+            <hr>
+            <!--method post - object name is the same of controller
+            action directing to endpoint to save      -->
+            <form th:action="@{/carteira}" th:object="${carteira}" method="post" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Nome da Carteira</label>
+                    <!--the field is the same name of object attribute  -->
+                    <input type="text" class="form-control" th:field="*{nome}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Vendedor</label>
+                    <!--select to choose the vendedor  -->
+                    <select class="form-select" th:field="*{vendedor}" required>
+                        <option value="">Selecione um vendedor</option>
+                        <option th:each="vendedor : ${vendedores}"
+                                th:value="${vendedor.id}"
+                                th:text="${vendedor.nome}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <button class="btn btn-primary" type="submit">Salvar</button>
+                    <a th:href="@{/carteira}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

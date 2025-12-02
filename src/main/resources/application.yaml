@@ -1,0 +1,23 @@
+server:
+  port: 8484
+spring:
+  application:
+    name: Vendedores
+  datasource:
+    url: jdbc:postgresql://localhost:5432/vendedores?serverTimeZone=America/São_Paulo
+    username: postgres
+    password: 123
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+  flyway:
+    enabled: false
+  mvc:
+    hidden method:
+      filter:
+        enabled: true
+logging:
+  level:
+    org.springframework.web: DEBUG
+    br.com.enzohd.Vendedores: DEBUG

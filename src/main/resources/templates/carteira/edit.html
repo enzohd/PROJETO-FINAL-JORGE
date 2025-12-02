@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<!-- replacing the head with title  -->
+<head th:replace="~{_layouts/base :: head(~{::title})}">
+    <title th:fragment="title">Editar Carteira</title>
+</head>
+<body>
+<!-- replacing the main content -->
+<main th:replace="~{_layouts/base :: layout(~{::content})}">
+    <div th:fragment="content">
+        <div style="min-height: 600px" class="p-3">
+            <h1 class="text-primary">Editar Carteira</h1>
+            <hr>
+            <!-- end-point to update, inform the parameter -->
+            <form th:action="@{/carteira/{id}(id=${carteira.id})}"
+                  th:object="${carteira}"
+                  method="post"
+                  class="row g-3">
+                <!-- input hidden with method PUT -->
+                <input type="hidden" name="_method" value="put">
+
+                <div class="col-md-6">
+                    <label class="form-label">Nome da Carteira</label>
+                    <input type="text" class="form-control" th:field="*{nome}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Vendedor</label>
+                    <!--select to choose the vendedor with current selected  -->
+                    <select class="form-select" th:field="*{vendedor}" required>
+                        <option value="">Selecione um vendedor</option>
+                        <option th:each="vendedor : ${vendedores}"
+                                th:value="${vendedor.id}"
+                                th:text="${vendedor.nome}"
+                                th:selected="${vendedor.id == carteira.vendedor.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <button class="btn btn-primary" type="submit">Atualizar</button>
+                    <a th:href="@{/carteira}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

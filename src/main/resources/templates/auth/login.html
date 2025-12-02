@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/css/cssloginregister.css}"/>
+    <title>Login - SalesManager EH.D</title>
+</head>
+<body>
+<div class="login-container">
+    <div class="login-header">
+        <h1>SalesManager</h1>
+    </div>
+
+    <div th:if="${param.error}" class="error-message">
+        Usuario ou senha invalidos. Tente novamente.
+    </div>
+    <div th:if="${param.logout}" class="info-box">
+        Sessao encerrada com sucesso.
+    </div>
+    <div th:if="${param.registered}" class="info-box">
+        Conta criada. Faça login para continuar.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+        <div class="form-group">
+            <label for="username">Usuario:</label>
+            <input type="text" id="username" name="username" required autofocus />
+        </div>
+
+        <div class="form-group">
+            <label for="password">Senha:</label>
+            <input type="password" id="password" name="password" required />
+        </div>
+
+        <button type="submit">Entrar</button>
+    </form>
+
+    <p class="muted">Nao tem conta? <a href="/register">Cadastre-se</a></p>
+</div>
+</body>
+</html>
